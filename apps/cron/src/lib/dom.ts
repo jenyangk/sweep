@@ -1,5 +1,11 @@
 // Minimal DOM helpers. No framework, no bloat.
 
+import { icons } from "../icons";
+
+// String children are text. Only our own icon constants render as markup:
+// sniffing for a leading "<" let scanned QR content run as HTML.
+const TRUSTED_MARKUP: ReadonlySet<string> = new Set<string>(Object.values(icons));
+
 type Props = {
   class?: string;
   id?: string;
@@ -58,7 +64,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
     for (const c of list) {
       if (c == null || c === false) continue;
       if (typeof c === "string") {
-        if (c.startsWith("<")) {
+        if (TRUSTED_MARKUP.has(c)) {
           // HTML fragment (inline SVG icons)
           node.insertAdjacentHTML("beforeend", c);
         } else {
