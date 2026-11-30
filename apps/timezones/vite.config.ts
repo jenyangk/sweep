@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { munieeThemePlugin } from "@muniee/ui/vite-plugin";
 
 // timezones — compare times across timezones.
 // Built as a self-contained static site. `base: '/'` produces absolute
@@ -8,6 +9,7 @@ import { defineConfig } from "vite";
 // Build output is pure static (HTML/CSS/JS). No framework, no SSR.
 export default defineConfig({
   base: "/",
+  plugins: [munieeThemePlugin({ legacyStorageKey: "timezones-theme" })],
   build: {
     target: "esnext",
     outDir: "dist",

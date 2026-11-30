@@ -5,45 +5,8 @@ import {
   computeCalendar,
   MAX_CALENDAR_RUNS,
 } from "../src/lib/cronHelpers.ts";
-import { findOffsetTransitions } from "../src/lib/timezone.ts";
 
 describe("clock changes (DST transitions)", () => {
-  it("finds real offset transitions in America/New_York for spring and autumn without hardcoded dates", () => {
-    // 2026 spring forward: Mar 8 02:00 EST -> 03:00 EDT (2026-03-08T07:00:00Z)
-    const spring = findOffsetTransitions(
-      Date.parse("2026-03-01T00:00:00Z"),
-      Date.parse("2026-03-15T00:00:00Z"),
-      "America/New_York",
-    );
-    assert.equal(spring.length, 1);
-    assert.equal(spring[0].dayKey, "2026-03-08");
-    assert.equal(spring[0].direction, "forward");
-    assert.equal(spring[0].beforeOffsetMinutes, -300);
-    assert.equal(spring[0].afterOffsetMinutes, -240);
-    assert.equal(spring[0].deltaMinutes, 60);
-
-    // 2026 fall back: Nov 1 02:00 EDT -> 01:00 EST (2026-11-01T06:00:00Z)
-    const autumn = findOffsetTransitions(
-      Date.parse("2026-10-25T00:00:00Z"),
-      Date.parse("2026-11-08T00:00:00Z"),
-      "America/New_York",
-    );
-    assert.equal(autumn.length, 1);
-    assert.equal(autumn[0].dayKey, "2026-11-01");
-    assert.equal(autumn[0].direction, "backward");
-    assert.equal(autumn[0].beforeOffsetMinutes, -240);
-    assert.equal(autumn[0].afterOffsetMinutes, -300);
-    assert.equal(autumn[0].deltaMinutes, -60);
-
-    // UTC has no transitions
-    const utc = findOffsetTransitions(
-      Date.parse("2026-01-01T00:00:00Z"),
-      Date.parse("2026-12-31T00:00:00Z"),
-      "UTC",
-    );
-    assert.equal(utc.length, 0);
-  });
-
   it("warns when spring forward in America/New_York skips runs (0 * * * * and 0 1-4 * * *)", () => {
     const start = Date.parse("2026-03-06T00:00:00Z");
     const end = Date.parse("2026-03-10T00:00:00Z");

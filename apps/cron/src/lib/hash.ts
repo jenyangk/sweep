@@ -2,7 +2,7 @@
 // Preserves backward compatibility with #c=<expr> and #n=<expr> links without &tz=.
 // Never throws on malformed percent-encoding or untrusted input.
 
-import { isValidTimeZone } from "./timezone.ts";
+import { isValidTimeZone } from "@muniee/ui/time";
 
 export type HashMode = "standard" | "ncron";
 

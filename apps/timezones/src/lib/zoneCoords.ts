@@ -28,8 +28,3 @@ export function loadZoneCoords(): Promise<Record<string, Coord>> {
   return pending;
 }
 
-/** Look up the representative coordinate for a zone. Returns null if not loaded/unknown. */
-export async function zoneCoords(zone: string): Promise<Coord | null> {
-  const data = await loadZoneCoords();
-  return data[zone] ?? null;
-}

@@ -14,7 +14,7 @@ import {
   findOffsetTransitions,
   formatOffset,
   getTimeZoneOffsetMinutes,
-} from "./timezone.ts";
+} from "@muniee/ui/time";
 
 export type PlatformId = "github" | "cloudflare" | "kubernetes" | "aws";
 
