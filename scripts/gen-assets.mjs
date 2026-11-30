@@ -24,11 +24,11 @@ const bg = "#0a0a0b"; // site dark background
 const accent = "#b89dff"; // site accent (μ purple)
 
 // SVG sources → output public/ dirs (the static assets shipped alongside the app).
-// landing's static assets live in sites/landing/; each app's live in apps/<app>/public/.
+// Each app's static assets live in apps/<app>/public/.
 // `name` is the site key (used in log lines); `wordmark` is what the card shows
 // (landing's brand is "muniee", not "landing"); `host` is the URL line.
 const sites = [
-  { name: "landing",     wordmark: "muniee",       host: "muniee.com",             svg: join(projectRoot, "sites", "landing", "favicon.svg"),           out: join(projectRoot, "sites", "landing") },
+  { name: "landing",     wordmark: "muniee",       host: "muniee.com",             svg: join(projectRoot, "apps", "landing", "public", "favicon.svg"),     out: join(projectRoot, "apps", "landing", "public") },
   { name: "sweep",       wordmark: "sweep",        host: "sweep.muniee.com",       svg: join(projectRoot, "apps", "sweep", "public", "favicon.svg"),        out: join(projectRoot, "apps", "sweep", "public") },
   { name: "timeformats", wordmark: "timeformats",  host: "timeformats.muniee.com", svg: join(projectRoot, "apps", "timeformats", "public", "favicon.svg"), out: join(projectRoot, "apps", "timeformats", "public") },
   { name: "timezones",   wordmark: "timezones",    host: "timezones.muniee.com",   svg: join(projectRoot, "apps", "timezones", "public", "favicon.svg"),   out: join(projectRoot, "apps", "timezones", "public") },

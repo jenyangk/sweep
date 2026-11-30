@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <title>404 — not found | muniee</title>
+    <style>
+      :root{--paper:#ffffff;--ink:#0b0b0b;--ink-2:#55534e;--blue:#2f6fed;--on-blue:#ffffff}
+      @media (prefers-color-scheme:dark){:root{--paper:#111110;--ink:#f4f3ef;--ink-2:#a9a69d;--blue:#6d9bff;--on-blue:#0b0b0b}}
+      *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+      html,body{height:100%}
+      body{
+        display:grid;place-items:center;
+        background:var(--paper);color:var(--ink);
+        font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+        -webkit-font-smoothing:antialiased;
+      }
+      main{padding:2rem;border:1px solid var(--ink);max-width:360px;width:calc(100% - 2rem)}
+      .brand{
+        display:inline-flex;align-items:center;gap:.5rem;
+        text-decoration:none;color:var(--ink);font-weight:700;font-size:1rem;
+        margin-bottom:1.5rem;
+      }
+      .mu{
+        display:inline-grid;place-items:center;width:28px;height:28px;
+        background:var(--blue);color:var(--on-blue);
+      }
+      h1{font-size:3.5rem;font-weight:700;line-height:1;margin-bottom:.75rem}
+      p{color:var(--ink-2);font-size:.9375rem;margin-bottom:.75rem}
+      a.back{color:var(--ink);text-decoration:underline;font-size:.875rem}
+      a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/" class="brand"><span class="mu" aria-hidden="true">μ</span> muniee</a>
+      <h1>404</h1>
+      <p>this page doesn't exist.</p>
+      <p><a class="back" href="/">← back to muniee</a></p>
+    </main>
+  </body>
+</html>
