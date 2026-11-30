@@ -1,4 +1,6 @@
 import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 import { munieeThemePlugin } from "@muniee/ui/vite-plugin";
 
 // timezones — compare times across timezones.
@@ -6,10 +8,10 @@ import { munieeThemePlugin } from "@muniee/ui/vite-plugin";
 // asset paths (/assets/..., /fonts/...). The Worker rewrites all
 // timezones.muniee.com requests to /timezones/* in the assets directory, so
 // absolute paths resolve correctly at the subdomain root.
-// Build output is pure static (HTML/CSS/JS). No framework, no SSR.
+// Build output is pure static (HTML/CSS/JS). SolidJS 2 and Tailwind 4, no SSR.
 export default defineConfig({
   base: "/",
-  plugins: [munieeThemePlugin({ legacyStorageKey: "timezones-theme" })],
+  plugins: [solid(), tailwindcss(), munieeThemePlugin({ legacyStorageKey: "timezones-theme" })],
   build: {
     target: "esnext",
     outDir: "dist",
