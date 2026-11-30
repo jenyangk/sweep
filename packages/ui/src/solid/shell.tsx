@@ -1,11 +1,13 @@
 import { createSignal, For, onSettled, Show, type ParentProps } from "solid-js";
 import { DEFAULT_UI_STRINGS as S } from "../strings.ts";
 import { applyThemeToDocument, getTheme, toggleTheme, type Theme } from "../theme.ts";
+import { Palette } from "./palette.tsx";
 import { TOOLS, type ToolId } from "../tools.ts";
 
 const PATHS = {
   sun: "M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1",
   moon: "M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3Z",
+  search: "M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2ZM10.7 10.7 14 14",
   menu: "M2 4h12M2 8h12M2 12h12", close: "M3 3l10 10M13 3 3 13", arrow: "M2.5 8h11M9 3.5 13.5 8 9 12.5",
 };
 export function Icon(props: { name: keyof typeof PATHS }) {
@@ -17,10 +19,12 @@ const ACTION = "inline-flex min-h-[52px] min-w-[52px] items-center justify-cente
 export function Shell(props: ParentProps<{ current: ToolId | "landing"; legacyThemeKey?: string }>) {
   const [theme, setTheme] = createSignal<Theme>(() => getTheme(props.legacyThemeKey));
   const [open, setOpen] = createSignal(false);
-  let menu: HTMLButtonElement | undefined;
+  let menu: HTMLButtonElement | undefined, search = () => {};
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const flip = () => { setTheme(toggleTheme(props.legacyThemeKey)); };
   onSettled(() => {
     applyThemeToDocument(theme());
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && open()) { setOpen(false); menu?.focus(); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && open() && !document.querySelector("dialog[open]")) { setOpen(false); menu?.focus(); } };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   });
@@ -40,8 +44,9 @@ export function Shell(props: ParentProps<{ current: ToolId | "landing"; legacyTh
             </ul>
           </nav>
           <div class="ml-auto flex">
-            <button ref={(e) => (menu = e)} type="button" class={[ACTION, "md:hidden"]} aria-expanded={open() ? "true" : "false"} aria-controls="m-nav" aria-label={open() ? S.menuCloseLabel : S.menuOpenLabel} onClick={() => setOpen(!open())}><Icon name={open() ? "close" : "menu"} />{S.menuText}</button>
-            <button type="button" class={ACTION} aria-label={theme() === "dark" ? S.themeToLightLabel : S.themeToDarkLabel} onClick={() => setTheme(toggleTheme(props.legacyThemeKey))}>
+            <button type="button" class={ACTION} aria-label={S.searchLabel} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={() => search()}><Icon name="search" /><span class="hidden md:inline">{S.searchText}</span><kbd class="hidden border border-current px-1.5 font-mono text-xs lg:inline">{mac ? S.searchShortcutMac : S.searchShortcut}</kbd></button>
+            <button ref={(e) => (menu = e)} type="button" class={[ACTION, "md:hidden"]} aria-expanded={open() ? "true" : "false"} aria-controls="m-nav" aria-label={open() ? S.menuCloseLabel : S.menuOpenLabel} onClick={() => setOpen(!open())}><Icon name={open() ? "close" : "menu"} /><span class="hidden min-[400px]:inline">{S.menuText}</span></button>
+            <button type="button" class={ACTION} aria-label={theme() === "dark" ? S.themeToLightLabel : S.themeToDarkLabel} onClick={flip}>
               <Icon name={theme() === "dark" ? "sun" : "moon"} /><span class="hidden md:inline">{theme() === "dark" ? S.themeLightText : S.themeDarkText}</span>
             </button>
           </div>
@@ -51,6 +56,7 @@ export function Shell(props: ParentProps<{ current: ToolId | "landing"; legacyTh
         </nav>
       </header>
       <main id="main" class="w-full flex-1">{props.children}</main>
+      <Palette current={props.current} onTheme={flip} ref={(fn) => (search = fn)} />
       <footer class="-mt-px border-t">
         <div class="mx-auto flex max-w-[1280px] flex-col justify-between sm:flex-row xl:border-x">
           <p class="px-4 py-3 text-sm text-ink-2 md:px-5">{S.privacyLine}</p>

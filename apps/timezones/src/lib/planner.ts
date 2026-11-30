@@ -1,4 +1,5 @@
 // Pure planner logic. Every function takes explicit instants and zones; nothing reads the host zone or clock.
+import { cityOf } from "@muniee/ui/zones";
 import { addCalendarDays, findOffsetTransitions, getLocalParts, getTimeZoneOffsetMinutes, type OffsetTransition } from "@muniee/ui/time";
 
 export const MIN = 60_000;
@@ -123,7 +124,7 @@ export function textToMinutes(s: string): number | null {
 
 export const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 export const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as const;
-export const cityOf = (zone: string): string => (zone === "UTC" ? "utc" : zone.split("/").pop()!.replaceAll("_", " ").toLowerCase());
+export { cityOf };
 export function clockText(ms: number, zone: string, h24: boolean): string {
   const p = getLocalParts(new Date(ms), zone);
   return h24 ? `${pad(p.hour)}:${pad(p.minute)}` : `${p.hour % 12 || 12}:${pad(p.minute)} ${p.hour < 12 ? "am" : "pm"}`;

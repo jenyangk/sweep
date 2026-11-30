@@ -1,7 +1,7 @@
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 import { Button, Field, INPUT } from "@muniee/ui/solid";
 import { cityOf } from "./lib/planner.ts";
-import { searchZones } from "./lib/search.ts";
+import { searchZones } from "@muniee/ui/zones";
 import { S } from "./strings.ts";
 
 /** Combobox. onAdd returns an error message, or "" when the zone was added. */

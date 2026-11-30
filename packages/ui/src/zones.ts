@@ -1,6 +1,7 @@
-import { getSupportedTimeZones, resolveTimeZoneInput } from "@muniee/ui/time";
+import { getSupportedTimeZones, resolveTimeZoneInput } from "./time.ts";
 import { CITY_ALIASES } from "./city-aliases.ts";
-import { cityOf } from "./planner.ts";
+
+export const cityOf = (zone: string): string => (zone === "UTC" ? "utc" : zone.split("/").pop()!.replaceAll("_", " ").toLowerCase());
 
 /** Zones matching a city or zone name, best first. */
 export function searchZones(query: string, limit = 6): string[] {
