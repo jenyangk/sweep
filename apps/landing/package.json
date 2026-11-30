@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "muniee — μ means small. small client-side web tools.",
+  "description": "muniee \u2014 \u03bc means small. small client-side web tools.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,10 +11,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@muniee/ui": "1.0.0"
+    "@muniee/ui": "1.0.0",
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
     "typescript": "^5.7.0",
-    "vite": "^7.0.0"
+    "vite": "8.4.0"
   }
 }
