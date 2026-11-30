@@ -4,7 +4,7 @@ Small client-side web tools at muniee.com. One Cloudflare Worker (`worker/`) ser
 from one assets directory and routes by hostname; see the comment at the top of `wrangler.toml`.
 
 - `apps/*`: one Vite app per site (`landing` for muniee.com, plus one per subdomain). Solid 2, Tailwind 4, Vite 8.
-  timeformats, landing and timezones are converted and are the pattern to follow. cron and sweep are still vanilla TypeScript and will be converted.
+  timeformats, landing, timezones and cron are converted and are the pattern to follow. sweep is still vanilla TypeScript and will be converted.
 - `packages/ui`: `@muniee/ui/solid` (components) and `@muniee/ui/tailwind.css` for Solid apps. `dom.ts`, `shell.ts` and `components.css` serve
   the vanilla apps and go away with them. Also: `@muniee/ui` shared design tokens, components, safe DOM helpers, theme, and shell.
 - `worker`: host routing, asset headers, plus the `SessionDO` WebSocket relay that sweep uses for pairing.
