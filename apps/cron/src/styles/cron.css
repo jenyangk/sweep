@@ -446,6 +446,7 @@
   padding: 0 0.625rem;
   font-size: 0.9375rem;
   font-weight: 700;
+  margin-top: auto;
 }
 
 .cron-builder-explain {
@@ -515,6 +516,11 @@
 
   .cron-builder-cells .cron-builder-cell:nth-last-child(-n + 2) {
     border-bottom: 0;
+  }
+
+  .cron-builder-cells:not(.cron-builder-cells--6) .cron-builder-cell:last-child {
+    grid-column: span 2;
+    border-right: 0;
   }
 
   .cron-builder-cells--6 .cron-builder-cell:nth-last-child(-n + 3) {
@@ -722,6 +728,15 @@
   vertical-align: top;
 }
 
+.cron-cal td:has(> .cron-cal-btn--run) {
+  border-right-color: var(--on-orange);
+  border-bottom-color: var(--on-orange);
+}
+
+.cron-cal td:has(+ td > .cron-cal-btn--run) {
+  border-right-color: var(--rule);
+}
+
 .cron-cal td:last-child {
   border-right: 0;
 }
@@ -855,7 +870,11 @@
 @media (max-width: 520px) {
   .cron-cal-btn {
     min-height: 54px;
-    padding: 0.25rem 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .cron-cal-btn__date {
+    font-size: 0.8125rem;
   }
 
   .cron-cal-btn__today-dot {
@@ -961,6 +980,7 @@
   font-size: 0.875rem;
   color: var(--ink-2);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cron-platform-row__out {

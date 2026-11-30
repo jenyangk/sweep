@@ -422,7 +422,7 @@ function convertAwsEventBridge(
   const zone =
     timeZone === "UTC"
       ? "UTC (scheduler also supports any IANA zone)"
-      : `scheduler: ScheduleExpressionTimezone=${timeZone}; rules: UTC only`;
+      : `scheduler: ${timeZone} (default UTC); rules: UTC only`;
 
   const extracted = extractFiveFields(fields, mode);
   if (!extracted.ok) {

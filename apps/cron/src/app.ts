@@ -1133,48 +1133,63 @@ export function initApp(): void {
         if (day.isToday) classes.push("cron-cal-btn--today");
         if (isSelected) classes.push("cron-cal-btn--selected");
 
-        const dateLabel = formatShortDate(day.year, day.month, day.day, day.weekday);
-        const ariaParts = [dateLabel];
-        if (day.isToday) ariaParts.push(STRINGS.calendarTodayTag);
-        if (day.isPast) ariaParts.push(STRINGS.calendarDayPast);
-        else if (day.isUncalculated) ariaParts.push(STRINGS.calendarUncalculatedTag);
-        else ariaParts.push(STRINGS.calendarDayRunsCount(day.runs.length));
-        if (day.transitions.length > 0) {
-          const delta = formatOffsetDelta(day.transitions[0].deltaMinutes);
-          ariaParts.push(`clock change ${delta}`);
-        }
-
         const showMonthTag = day.day === 1 || idx === 0;
-        const topChildren = [
-          el(
-            "span",
-            { class: "cron-cal-btn__date" },
+        const topChildren: HTMLElement[] = [
+          el("span", { class: "cron-cal-btn__date" }, [
             showMonthTag ? `${MONTH_SHORT[day.month - 1]} ${day.day}` : String(day.day),
-          ),
+            el(
+              "span",
+              { class: "cron-sr-only" },
+              showMonthTag
+                ? ` ${day.year}, ${STRINGS.calendarWeekdays[day.weekday]}`
+                : ` ${MONTH_SHORT[day.month - 1]} ${day.year}, ${STRINGS.calendarWeekdays[day.weekday]}`,
+            ),
+          ]),
         ];
         if (day.isToday) {
           topChildren.push(
             el("span", { class: "cron-cal-btn__today-dot", ariaHidden: "true" }, STRINGS.calendarTodayTag),
+            el("span", { class: "cron-sr-only" }, `, ${STRINGS.calendarTodayTag}`),
           );
         }
 
         const bottomChildren: HTMLElement[] = [];
         if (hasRuns) {
           bottomChildren.push(
-            el("span", { class: "cron-cal-btn__count" }, String(day.runs.length)),
+            el("span", { class: "cron-cal-btn__count" }, [
+              el("span", { class: "cron-sr-only" }, ", "),
+              String(day.runs.length),
+              el("span", { class: "cron-sr-only" }, day.runs.length === 1 ? " run" : " runs"),
+            ]),
+          );
+        } else if (day.isPast) {
+          bottomChildren.push(
+            el("span", { class: "cron-sr-only" }, `, ${STRINGS.calendarDayPast}`),
           );
         } else if (day.isUncalculated) {
           bottomChildren.push(
             el("span", { class: "cron-cal-btn__count", ariaHidden: "true" }, "..."),
+            el("span", { class: "cron-sr-only" }, `, ${STRINGS.calendarUncalculatedTag}`),
           );
         } else if (!isInactive) {
-          bottomChildren.push(el("span", { class: "cron-cal-btn__count" }, "0"));
+          bottomChildren.push(
+            el("span", { class: "cron-cal-btn__count" }, [
+              el("span", { class: "cron-sr-only" }, ", "),
+              "0",
+              el("span", { class: "cron-sr-only" }, " runs"),
+            ]),
+          );
+        } else {
+          bottomChildren.push(
+            el("span", { class: "cron-sr-only" }, ", 0 runs"),
+          );
         }
 
         if (day.transitions.length > 0) {
           const delta = formatOffsetDelta(day.transitions[0].deltaMinutes);
           bottomChildren.push(
             el("span", { class: "cron-cal-btn__dst", ariaHidden: "true" }, `dst ${delta}`),
+            el("span", { class: "cron-sr-only" }, `, clock change ${delta}`),
           );
         }
 
@@ -1184,7 +1199,6 @@ export function initApp(): void {
             class: classes.join(" "),
             type: "button",
             tabIndex: idx === focusedDayIndex ? 0 : -1,
-            ariaLabel: ariaParts.join(", "),
             ariaPressed: isSelected ? "true" : "false",
             dataset: { dateKey: day.dateKey, dayIndex: String(idx) },
             onClick: () => {
