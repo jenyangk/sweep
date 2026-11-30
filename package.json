@@ -20,7 +20,9 @@
     "typecheck": "npm run typecheck -w @muniee/sweep && npm run typecheck -w @muniee/timeformats && npm run typecheck -w @muniee/timezones && npm run typecheck -w @muniee/cron && npm run typecheck -w @muniee/worker",
     "deploy": "npm run build && wrangler deploy",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
-    "clean": "node scripts/clean.mjs"
+    "clean": "node scripts/clean.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "verify": "npm run typecheck && npm test && npm run build:apps && node scripts/assemble.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
