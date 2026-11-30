@@ -11,13 +11,15 @@
 .hero__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: end;
+  align-items: stretch;
 }
 
 .hero__title-cell {
   grid-column: span 7;
   padding: 2rem 1.25rem;
   border-right: 1px solid var(--rule);
+  display: flex;
+  align-items: flex-end;
 }
 
 .hero__copy-cell {
@@ -265,12 +267,19 @@
   border-right: 0;
 }
 
+.tz-cell:has(+ .tz-cell--work),
+.tz-cell:has(+ .tz-cell--now) {
+  border-right-color: var(--rule);
+}
+
 .tz-cell--work {
   background: var(--yellow);
+  border-right-color: var(--on-fill);
 }
 
 .tz-cell--now {
   background: var(--blue);
+  border-right-color: var(--on-fill);
 }
 
 .tz-cell--now::after {
