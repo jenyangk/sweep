@@ -19,6 +19,7 @@ export type CronErrorCode =
   | "SIX_FIELDS_IN_STANDARD"
   | "FIVE_FIELDS_IN_NCRON"
   | "INVALID_TIMEZONE"
+  | "IMPOSSIBLE_DATE"
   | "PARSE_ERROR";
 
 export interface ParseCronOptions {
@@ -167,6 +168,14 @@ function describeExpression(prepared: string): string {
   }
 }
 
+function isImpossibleDateError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return (
+    /invalid explicit day of month definition/i.test(error.message) ||
+    /loop limit exceeded/i.test(error.message)
+  );
+}
+
 /**
  * Parse and analyze a cron expression in a specific IANA timezone.
  */
@@ -220,7 +229,21 @@ export function parseCronExpression(
     for (let i = 0; i < count; i++) {
       try {
         nextRuns.push(interval.next().toDate());
-      } catch {
+      } catch (iterError) {
+        if (isImpossibleDateError(iterError)) {
+          return {
+            expression,
+            mode,
+            timeZone,
+            fields: prep.value.parts,
+            description: "",
+            nextRun: null,
+            nextRuns: [],
+            isValid: false,
+            error: "this date never occurs on the calendar (check day of month against month).",
+            errorCode: "IMPOSSIBLE_DATE",
+          };
+        }
         break;
       }
     }
@@ -238,6 +261,20 @@ export function parseCronExpression(
       isValid: true,
     };
   } catch (error) {
+    if (isImpossibleDateError(error)) {
+      return {
+        expression,
+        mode,
+        timeZone,
+        fields: prep.value.parts,
+        description: "",
+        nextRun: null,
+        nextRuns: [],
+        isValid: false,
+        error: "this date never occurs on the calendar (check day of month against month).",
+        errorCode: "IMPOSSIBLE_DATE",
+      };
+    }
     return {
       expression,
       mode,

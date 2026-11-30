@@ -77,6 +77,23 @@ describe("cron correctness (Edmonton bug & parser rules)", () => {
     assert.equal(result.errorCode, "SIX_FIELDS_IN_STANDARD");
   });
 
+  it("explains plainly when a calendar date never occurs (e.g. Feb 30, Apr 31)", () => {
+    for (const expr of ["0 0 30 2 *", "0 0 31 2 *", "0 0 31 4 *", "0 0 31 4,6,9,11 *"]) {
+      const result = parseCronExpression(expr, "standard", { timeZone: "UTC" });
+      assert.equal(result.isValid, false, `expected ${expr} to be invalid`);
+      assert.equal(result.errorCode, "IMPOSSIBLE_DATE", `expected IMPOSSIBLE_DATE for ${expr}`);
+      assert.match(result.error ?? "", /never occurs/i);
+    }
+
+    // Feb 29 DOES occur (leap years) and must remain valid
+    const leap = parseCronExpression("0 0 29 2 *", "standard", {
+      timeZone: "UTC",
+      currentDate: new Date("2026-01-01T00:00:00Z"),
+    });
+    assert.equal(leap.isValid, true);
+    assert.equal(leap.nextRun?.toISOString(), "2028-02-29T00:00:00.000Z");
+  });
+
   it("lists only symbols accepted by cron-parser and never lists W", () => {
     const listedSymbols = CRON_SPECIAL_CHARS.map((c) => c.char);
     assert.ok(!listedSymbols.includes("W"), "W must not be listed in CRON_SPECIAL_CHARS");
