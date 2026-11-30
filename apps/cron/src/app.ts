@@ -35,7 +35,7 @@ import {
   getTimeZoneOffsetMinutes,
   getVisitorTimeZone,
   resolveTimeZoneInput,
-} from "./lib/timezone.ts";
+} from "@muniee/ui/time";
 import { STRINGS } from "./strings.ts";
 
 const MONTH_SHORT = [
