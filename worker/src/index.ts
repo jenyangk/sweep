@@ -19,8 +19,10 @@
 //   cron.muniee.com/*           → /cron/*
 //   everything else             → /landing/*
 //
-// Each app is built with Vite `base: '/'` so absolute asset paths (/assets/...,
-// /fonts/...) resolve correctly at the subdomain root after rewriting.
+// Response headers: Cloudflare Assets only reads a single _headers file at the
+// root of the assets directory (public/_headers), not per-site subdirectories,
+// and matches rules against the rewritten pathname (/landing/assets/*). Setting
+// security and immutable cache headers here covers every site reliably.
 //
 // WebSocket upgrades: /ws?s=<session-id> is routed to the SessionDO for that
 // session-id (see session.ts). The Upgrade header is validated first so
@@ -31,6 +33,39 @@ import { SessionDO } from "./session";
 import type { Env } from "./env";
 
 export { SessionDO };
+
+export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+
+export function resolveHostPrefix(rawHost: string): string {
+  const host = rawHost.toLowerCase().split(":")[0];
+  if (host === "sweep.muniee.com" || host.endsWith(".sweep.muniee.com")) {
+    return "/sweep";
+  }
+  if (host === "timeformats.muniee.com" || host.endsWith(".timeformats.muniee.com")) {
+    return "/timeformats";
+  }
+  if (host === "timezones.muniee.com" || host.endsWith(".timezones.muniee.com")) {
+    return "/timezones";
+  }
+  if (host === "cron.muniee.com" || host.endsWith(".cron.muniee.com")) {
+    return "/cron";
+  }
+  return "/landing";
+}
+
+export function withAssetHeaders(response: Response, originalPathname: string): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  if (originalPathname.startsWith("/assets/") && response.status === 200) {
+    headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -45,32 +80,12 @@ export default {
     // Prefer the Host header (authoritative in production, and the only way
     // to get the requested hostname in local dev where request.url points
     // at 127.0.0.1). Fall back to the URL hostname if absent.
-    const host = (request.headers.get("host") ?? url.hostname).toLowerCase();
-
-    // Route by hostname. Each app gets its own subdomain; everything else
-    // (muniee.com, *.workers.dev, localhost, 127.0.0.1) falls through to
-    // the landing page.
-    let prefix: string;
-    if (host === "sweep.muniee.com" || host.endsWith(".sweep.muniee.com")) {
-      prefix = "/sweep";
-    } else if (
-      host === "timeformats.muniee.com" ||
-      host.endsWith(".timeformats.muniee.com")
-    ) {
-      prefix = "/timeformats";
-    } else if (
-      host === "timezones.muniee.com" ||
-      host.endsWith(".timezones.muniee.com")
-    ) {
-      prefix = "/timezones";
-    } else if (host === "cron.muniee.com" || host.endsWith(".cron.muniee.com")) {
-      prefix = "/cron";
-    } else {
-      prefix = "/landing";
-    }
+    const host = request.headers.get("host") ?? url.hostname;
+    const prefix = resolveHostPrefix(host);
 
     const rewritten = new URL(prefix + url.pathname + url.search, url.origin);
-    return env.ASSETS.fetch(new Request(rewritten, request));
+    const assetResponse = await env.ASSETS.fetch(new Request(rewritten, request));
+    return withAssetHeaders(assetResponse, url.pathname);
   },
 };
 
