@@ -5,6 +5,7 @@
   "type": "module",
   "description": "muniee — a collection of small, sharp, client-side web apps. Served by a Cloudflare Worker with host-based routing.",
   "workspaces": [
+    "packages/*",
     "apps/*",
     "worker"
   ],
@@ -17,7 +18,7 @@
     "build:assets": "node scripts/gen-assets.mjs",
     "build": "npm run build:assets && npm run build:apps && node scripts/assemble.mjs",
     "dev": "npm run build && wrangler dev",
-    "typecheck": "npm run typecheck -w @muniee/sweep && npm run typecheck -w @muniee/timeformats && npm run typecheck -w @muniee/timezones && npm run typecheck -w @muniee/cron && npm run typecheck -w @muniee/worker",
+    "typecheck": "npm run typecheck -w @muniee/ui && npm run typecheck -w @muniee/sweep && npm run typecheck -w @muniee/timeformats && npm run typecheck -w @muniee/timezones && npm run typecheck -w @muniee/cron && npm run typecheck -w @muniee/worker",
     "deploy": "npm run build && wrangler deploy",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "clean": "node scripts/clean.mjs",
