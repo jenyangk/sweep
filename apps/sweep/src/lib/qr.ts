@@ -11,7 +11,7 @@
 import qrcode from "qrcode-generator";
 
 const CELL_SIZE = 4;
-const MARGIN = 2;
+const MARGIN = 4; // modules, the quiet zone scanners expect
 
 // Render `text` as a QR code SVG element. The SVG is produced with a
 // white background plate so it scans correctly in dark theme; the caller
@@ -27,7 +27,7 @@ export function renderQrSvg(text: string): SVGSVGElement {
   // qrcode-generator's SVG has a fixed white background rect + black
   // modules; drop its inner elements and rebuild against the theme.
   const inner = new DOMParser().parseFromString(
-    qr.createSvgTag({ cellSize: CELL_SIZE, margin: MARGIN, scalable: false }),
+    qr.createSvgTag({ cellSize: CELL_SIZE, margin: MARGIN * CELL_SIZE, scalable: false }),
     "image/svg+xml",
   ).documentElement;
   const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
