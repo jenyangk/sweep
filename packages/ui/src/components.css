@@ -308,9 +308,11 @@
   transition: background-color var(--dur-color) ease, color var(--dur-color) ease;
 }
 
-.m-header__brand:hover .m-header__name {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .m-header__brand:hover .m-header__name {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 .m-header__nav {

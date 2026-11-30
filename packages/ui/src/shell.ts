@@ -55,7 +55,6 @@ export function mountShell(options: MountShellOptions): ShellHandle {
     {
       class: "m-header__brand",
       href: brandHref,
-      ariaLabel: strings.homeLabel,
       ariaCurrent: options.current === "landing" ? "page" : undefined,
     },
     [

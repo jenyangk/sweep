@@ -160,6 +160,7 @@
 @media (max-width: 960px) {
   .tool-row__name-cell {
     grid-column: span 4;
+    border-bottom: 1px solid var(--rule);
   }
 
   .tool-row__desc-cell {
