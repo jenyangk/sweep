@@ -14,7 +14,7 @@ export const TOOLS: readonly ToolInfo[] = [
     name: "timeformats",
     url: "https://timeformats.muniee.com/",
     host: "timeformats.muniee.com",
-    description: "convert a moment across 27 time formats — iso, unix, julian, tai, gps, and windows filetime.",
+    description: "convert a moment across 27 time formats: iso, unix, julian, tai, gps, and windows filetime.",
   },
   {
     id: "timezones",

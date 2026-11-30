@@ -3,9 +3,9 @@
 Small client-side web tools at muniee.com. One Cloudflare Worker (`worker/`) serves every site
 from one assets directory and routes by hostname; see the comment at the top of `wrangler.toml`.
 
-- `apps/*`: one Vite app per subdomain. Vanilla TypeScript, no framework.
-- `sites/landing`: the static page at muniee.com.
-- `worker`: host routing, plus the `SessionDO` WebSocket relay that sweep uses for pairing.
+- `apps/*`: one Vite app per site (`landing` for muniee.com, plus one per subdomain). Vanilla TypeScript, no framework.
+- `packages/ui`: `@muniee/ui` shared design tokens, components, safe DOM helpers, theme, and shell.
+- `worker`: host routing, asset headers, plus the `SessionDO` WebSocket relay that sweep uses for pairing.
 - `scripts/assemble.mjs`: copies built sites into `public/`, which is generated and gitignored.
 
 ## Rules
