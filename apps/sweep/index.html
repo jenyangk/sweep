@@ -1,37 +1,18 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
-
-    <!-- Theme bootstrap — runs before paint to prevent FOUC -->
-    <script data-sweep-theme-bootstrap>
-      (() => {
-        let theme;
-        try {
-          const stored = localStorage.getItem("sweep-theme");
-          if (stored === "light" || stored === "dark") theme = stored;
-        } catch {}
-        if (!theme) {
-          theme = window.matchMedia?.("(prefers-color-scheme: light)").matches
-            ? "light"
-            : "dark";
-        }
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
-      })();
-    </script>
 
     <!-- Satoshi font — self-hosted, preloaded for fast first paint -->
     <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/src/styles/global.css" />
 
     <!-- Primary SEO -->
-    <title>sweep — batch QR scanner. Camera, upload, base64.</title>
+    <title>sweep: batch QR scanner. Camera, upload, base64.</title>
     <meta
       name="description"
       content="Batch QR code scanner. Scan many QR codes in a row with your camera, upload images, or paste base64. Decodes URL, text, vCard, WiFi, base64. Runs in your browser. No server, no signup."
@@ -54,7 +35,7 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="sweep" />
     <meta property="og:url" content="https://sweep.muniee.com/" />
-    <meta property="og:title" content="sweep — batch QR scanner" />
+    <meta property="og:title" content="sweep: batch QR scanner" />
     <meta
       property="og:description"
       content="Scan many QR codes in a row with your camera, upload images, or paste base64. Decodes URL, text, vCard, WiFi, base64. In your browser, no server."
@@ -63,17 +44,17 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="sweep — batch QR scanner. camera, upload, base64." />
+    <meta property="og:image:alt" content="sweep: batch QR scanner. camera, upload, base64." />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="sweep — batch QR scanner" />
+    <meta name="twitter:title" content="sweep: batch QR scanner" />
     <meta
       name="twitter:description"
       content="Scan many QR codes in a row with your camera, upload images, or paste base64. In your browser, no server."
     />
     <meta name="twitter:image" content="https://sweep.muniee.com/og.png" />
-    <meta name="twitter:image:alt" content="sweep — batch QR scanner. camera, upload, base64." />
+    <meta name="twitter:image:alt" content="sweep: batch QR scanner. camera, upload, base64." />
 
     <!-- Structured data: WebApplication -->
     <script type="application/ld+json">
@@ -102,7 +83,7 @@
           "Paste base64-encoded image text to decode QR codes",
           "Decodes URL, text, vCard, WiFi, base64",
           "Export results as CSV or TXT, copy raw contents to clipboard",
-          "All client-side, nothing uploaded",
+          "Decoded in your browser",
           "Works on mobile and desktop browsers",
           "Dark and light theme"
         ]
@@ -153,7 +134,7 @@
             "name": "What is sweep?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "sweep is a free batch QR code scanner. Scan many QR codes in a row with your camera, upload image files, or paste base64-encoded image text. It runs entirely in your browser — nothing is uploaded."
+              "text": "sweep is a free batch QR code scanner. Scan many QR codes in a row with your camera, upload image files, or paste base64-encoded image text. It decodes everything in your browser."
             }
           },
           {
@@ -161,7 +142,7 @@
             "name": "Does sweep upload my QR codes to a server?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. sweep decodes QR codes entirely in your browser. No images or scanned data are uploaded to any server."
+              "text": "No. sweep decodes QR codes in your browser. If you pair a second device, scans are encrypted before they are sent to it."
             }
           },
           {
@@ -186,18 +167,13 @@
   </head>
   <body>
     <div id="root">
-      <!-- Server-rendered fallback for no-JS users and crawlers -->
-      <header class="sr-header">
-        <a href="/" class="sr-logo">sweep</a>
-      </header>
-      <main class="sr-main">
-        <h1>Batch QR scanner. Camera, upload, base64.</h1>
-        <p>Scan many QR codes in a row with your camera, upload images, or paste base64. In your browser. No server, no signup.</p>
-        <noscript>
-          <p style="margin-top:24px;color:#b89dff;font-weight:700">sweep needs JavaScript to scan QR codes.</p>
-        </noscript>
+      <!-- Static fallback for no-JS visitors and crawlers -->
+      <main id="main" style="max-width:1280px;margin:0 auto;padding:1.25rem">
+        <h1>sweep</h1>
+        <p>Scan many QR codes in a row with your camera, upload images, or paste base64 or an image URL. Decoded in your browser.</p>
+        <noscript><p>sweep needs JavaScript to scan QR codes.</p></noscript>
       </main>
     </div>
-    <script type="module" src="/src/entry-client.ts"></script>
+    <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

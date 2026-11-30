@@ -4,9 +4,7 @@ Small client-side web tools at muniee.com. One Cloudflare Worker (`worker/`) ser
 from one assets directory and routes by hostname; see the comment at the top of `wrangler.toml`.
 
 - `apps/*`: one Vite app per site (`landing` for muniee.com, plus one per subdomain). Solid 2, Tailwind 4, Vite 8.
-  timeformats, landing, timezones and cron are converted and are the pattern to follow. sweep is still vanilla TypeScript and will be converted.
-- `packages/ui`: `@muniee/ui/solid` (components) and `@muniee/ui/tailwind.css` for Solid apps. `dom.ts`, `shell.ts` and `components.css` serve
-  the vanilla apps and go away with them. Also: `@muniee/ui` shared design tokens, components, safe DOM helpers, theme, and shell.
+- `packages/ui`: `@muniee/ui/solid` (components, page shell), `@muniee/ui/tailwind.css` (theme over the design tokens), shared theme and time code.
 - `worker`: host routing, asset headers, plus the `SessionDO` WebSocket relay that sweep uses for pairing.
 - `scripts/assemble.mjs`: copies built sites into `public/`, which is generated and gitignored.
 
@@ -26,6 +24,7 @@ https://docs.solidjs.com/migration/from-solid-1/ when converting one. The mistak
 - Verify with `npm run verify`.
 - Deploying is CI's job. Never run `wrangler deploy` by hand from a feature branch.
 - Text from users, URLs, QR codes or the sync relay is untrusted. Render it as text nodes, never as HTML.
+  `apps/sweep/tests/injection.test.ts` compiles sweep and checks this.
 - Tools run in the browser. No analytics, no third-party requests at runtime, no server-side user data.
 - Subdomains, URL hash formats (`#c=`, `#n=`) and localStorage keys are public interfaces. Old links and
   saved settings keep working.
