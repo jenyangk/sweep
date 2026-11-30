@@ -24,7 +24,8 @@
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "clean": "node scripts/clean.mjs",
     "test": "npm run test --workspaces --if-present",
-    "verify": "npm run typecheck && npm test && npm run build:apps && node scripts/assemble.mjs"
+    "test:runtime": "npm run test:runtime -w @muniee/worker",
+    "verify": "npm run typecheck && npm test && npm run build:apps && node scripts/assemble.mjs && npm run test:runtime"
   },
   "devDependencies": {
     "wrangler": "4.124.0"
