@@ -19,77 +19,23 @@
 //   cron.muniee.com/*           → /cron/*
 //   everything else             → /landing/*
 //
-// Each app is built with Vite `base: '/'` so absolute asset paths (/assets/...,
-// /fonts/...) resolve correctly at the subdomain root after rewriting.
+// Response headers: Cloudflare Assets only reads a single _headers file at the
+// root of the assets directory (public/_headers), not per-site subdirectories,
+// and matches rules against the rewritten pathname (/landing/assets/*). Setting
+// security and immutable cache headers in router.ts covers every site reliably.
 //
-// WebSocket upgrades: /ws?s=<session-id> is routed to the SessionDO for that
-// session-id (see session.ts). The Upgrade header is validated first so
-// non-WebSocket requests never reach the Durable Object (every DO request
-// is billed, even invalid ones).
+// Entry exports: workerd requires Worker entrypoints to export only handlers
+// and Durable Object classes (default and SessionDO). Pure helpers live in
+// router.ts for unit tests.
 
 import { SessionDO } from "./session";
 import type { Env } from "./env";
+import { routeRequest } from "./router";
 
 export { SessionDO };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-
-    // WebSocket upgrades are host-agnostic (the sweep app connects to its
-    // own origin), so route them before host-based static routing.
-    if (url.pathname === "/ws") {
-      return handleWebSocket(request, env);
-    }
-
-    // Prefer the Host header (authoritative in production, and the only way
-    // to get the requested hostname in local dev where request.url points
-    // at 127.0.0.1). Fall back to the URL hostname if absent.
-    const host = (request.headers.get("host") ?? url.hostname).toLowerCase();
-
-    // Route by hostname. Each app gets its own subdomain; everything else
-    // (muniee.com, *.workers.dev, localhost, 127.0.0.1) falls through to
-    // the landing page.
-    let prefix: string;
-    if (host === "sweep.muniee.com" || host.endsWith(".sweep.muniee.com")) {
-      prefix = "/sweep";
-    } else if (
-      host === "timeformats.muniee.com" ||
-      host.endsWith(".timeformats.muniee.com")
-    ) {
-      prefix = "/timeformats";
-    } else if (
-      host === "timezones.muniee.com" ||
-      host.endsWith(".timezones.muniee.com")
-    ) {
-      prefix = "/timezones";
-    } else if (host === "cron.muniee.com" || host.endsWith(".cron.muniee.com")) {
-      prefix = "/cron";
-    } else {
-      prefix = "/landing";
-    }
-
-    const rewritten = new URL(prefix + url.pathname + url.search, url.origin);
-    return env.ASSETS.fetch(new Request(rewritten, request));
+    return routeRequest(request, env);
   },
 };
-
-// Route a WebSocket upgrade to the SessionDO for the session-id in the
-// query string. Returns 426 Upgrade Required for non-WebSocket requests so
-// they never reach (and are never billed against) the Durable Object.
-async function handleWebSocket(request: Request, env: Env): Promise<Response> {
-  const upgrade = request.headers.get("upgrade");
-  if (upgrade === null || upgrade.toLowerCase() !== "websocket") {
-    return new Response("Expected Upgrade: websocket", { status: 426 });
-  }
-
-  const sessionId = new URL(request.url).searchParams.get("s");
-  if (!sessionId) {
-    return new Response("Missing session id (?s=<session-id>)", {
-      status: 400,
-    });
-  }
-
-  const stub = env.SWEEP_SESSION.getByName(sessionId);
-  return stub.fetch(request);
-}

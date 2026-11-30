@@ -9,7 +9,11 @@ const projectRoot = resolve(root, "..");
 
 const targets = [
   join(projectRoot, "public"),
+  join(projectRoot, "apps", "landing", "dist"),
   join(projectRoot, "apps", "sweep", "dist"),
+  join(projectRoot, "apps", "timeformats", "dist"),
+  join(projectRoot, "apps", "timezones", "dist"),
+  join(projectRoot, "apps", "cron", "dist"),
   join(projectRoot, ".wrangler"),
 ];
 

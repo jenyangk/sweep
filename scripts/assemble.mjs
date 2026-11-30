@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // assemble.mjs — assemble the single Worker assets directory (public/) from
-// built app output and landing source files.
+// built app outputs.
 //
-//   public/landing/       ← sites/landing/           (static source, copied as-is)
+//   public/landing/       ← apps/landing/dist/       (vite build output)
 //   public/sweep/         ← apps/sweep/dist/         (vite build output)
 //   public/timeformats/   ← apps/timeformats/dist/   (vite build output)
 //   public/timezones/     ← apps/timezones/dist/     (vite build output)
@@ -10,16 +10,16 @@
 //
 // Run after `npm run build:apps`.
 
-import { cp, mkdir, rm, stat, copyFile } from "node:fs/promises";
+import { cp, mkdir, rm, stat, copyFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(root, "..");
 const publicDir = join(projectRoot, "public");
-const landingSrc = join(projectRoot, "sites", "landing");
 
 const apps = [
+  { name: "landing", dist: join(projectRoot, "apps", "landing", "dist") },
   { name: "sweep", dist: join(projectRoot, "apps", "sweep", "dist") },
   { name: "timeformats", dist: join(projectRoot, "apps", "timeformats", "dist") },
   { name: "timezones", dist: join(projectRoot, "apps", "timezones", "dist") },
@@ -37,12 +37,6 @@ async function exists(p) {
 }
 
 async function main() {
-  // Verify landing source exists.
-  if (!(await exists(landingSrc))) {
-    console.error("✗ landing source not found at sites/landing/");
-    process.exit(1);
-  }
-
   // Verify all app builds exist.
   for (const app of apps) {
     if (!(await exists(app.dist))) {
@@ -55,10 +49,6 @@ async function main() {
   // Clean and recreate public/.
   await rm(publicDir, { recursive: true, force: true });
   await mkdir(publicDir, { recursive: true });
-
-  // Copy landing source → public/landing/
-  await cp(landingSrc, join(publicDir, "landing"), { recursive: true });
-  console.log("✓ copied sites/landing/ → public/landing/");
 
   // Copy each app build output → public/<app>/
   for (const app of apps) {
@@ -81,19 +71,8 @@ async function main() {
     }
   }
 
-  // Keep a 404.html for the landing site if one already exists (authored in
-  // sites/landing/). Only copy from index.html as a fallback.
-  const landing404 = join(publicDir, "landing", "404.html");
-  if (await exists(landing404)) {
-    console.log("✓ kept existing public/landing/404.html (dedicated 404)");
-  } else {
-    await copyFile(join(publicDir, "landing", "index.html"), landing404);
-    console.log("✓ created public/landing/404.html (copy of index.html)");
-  }
-
   // .assetsignore — exclude nothing extra (public/ is freshly assembled).
   // Included for explicitness; Cloudflare reads this from the assets directory root.
-  const { writeFile } = await import("node:fs/promises");
   await writeFile(
     join(publicDir, ".assetsignore"),
     "# Auto-generated. public/ is freshly assembled by scripts/assemble.mjs.\n",

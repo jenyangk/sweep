@@ -1,0 +1,192 @@
+/* @muniee/ui — design tokens, fonts, reset, base typography.
+ * Contract: DESIGN.md
+ */
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+:root[data-theme="light"] {
+  --paper: #ffffff;
+  --ink: #0b0b0b;
+  --ink-2: #55534e;
+  --rule: var(--ink);
+  --rule-soft: #d9d7d0;
+  --blue: #2f6fed;
+  --yellow: #ffd42e;
+  --orange: #ff6a2b;
+  --green: #0fa968;
+  --red: #c62828;
+
+  --on-blue: #ffffff;
+  --on-fill: #0b0b0b;
+  --on-yellow: #0b0b0b;
+  --on-orange: #0b0b0b;
+  --on-green: #0b0b0b;
+
+  --font-sans: "Satoshi", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --max-width: 1280px;
+  --radius: 0px;
+  --radius-control: 2px;
+  --dur-color: 120ms;
+  --dur-wipe: 160ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #111110;
+  --ink: #f4f3ef;
+  --ink-2: #a9a69d;
+  --rule: #4a4843;
+  --rule-soft: #2b2a27;
+  --blue: #6d9bff;
+  --yellow: #e6bd1f;
+  --orange: #ff8450;
+  --green: #35c78a;
+  --red: #ff7b72;
+
+  --on-blue: #0b0b0b;
+  --on-fill: #0b0b0b;
+  --on-yellow: #0b0b0b;
+  --on-orange: #0b0b0b;
+  --on-green: #0b0b0b;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #111110;
+    --ink: #f4f3ef;
+    --ink-2: #a9a69d;
+    --rule: #4a4843;
+    --rule-soft: #2b2a27;
+    --blue: #6d9bff;
+    --yellow: #e6bd1f;
+    --orange: #ff8450;
+    --green: #35c78a;
+    --red: #ff7b72;
+
+    --on-blue: #0b0b0b;
+    --on-fill: #0b0b0b;
+    --on-yellow: #0b0b0b;
+    --on-orange: #0b0b0b;
+    --on-green: #0b0b0b;
+
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+kbd,
+.m-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

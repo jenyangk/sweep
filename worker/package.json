@@ -5,7 +5,9 @@
   "type": "module",
   "description": "Cloudflare Worker — host-based routing for muniee.com and sweep.muniee.com static sites.",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/routing.test.ts",
+    "test:runtime": "node --test --test-timeout=30000 tests/runtime.test.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250101.0",

@@ -11,7 +11,7 @@
 # the pathname to /landing/*, /sweep/*, /timeformats/*, /timezones/*, or
 # /cron/* before fetching from ASSETS.
 #
-# Deploy: scripts/deploy.sh (builds all apps, assembles public/, runs wrangler deploy)
+# Deploy: automated by .github/workflows/ci.yml on push to master (dry-run: npm run deploy:dry-run)
 # Local:  npm run dev (wrangler dev on localhost:8787)
 
 name = "muniee"
