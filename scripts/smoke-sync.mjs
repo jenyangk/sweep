@@ -39,6 +39,7 @@ async function main() {
     host: [],
     phone: [],
   };
+  const joined = { host: false, phone: false };
   const failures = [];
   const check = (label, cond, detail) => {
     if (cond) log("ok", `${label} — ${detail}`);
@@ -54,6 +55,7 @@ async function main() {
     peerId: "host-1",
     onStatus: () => {},
     onMessage: (m) => {
+      if (m.type === "peer-joined") joined.host = true;
       if (m.type === "scan") seen.host.push(m);
     },
   });
@@ -66,13 +68,16 @@ async function main() {
     peerId: "phone-1",
     onStatus: () => {},
     onMessage: (m) => {
+      if (m.type === "peer-joined") joined.phone = true;
       if (m.type === "scan") seen.phone.push(m);
     },
   });
   log("phone", "connected");
 
-  // Give the relay a beat to reach 1:1.
-  await new Promise((r) => setTimeout(r, 500));
+  // send() drops messages until the socket is open, and the relay only forwards to sockets it has,
+  // so wait for both sides to hear that the session is 1:1.
+  await waitFor(() => joined.host && joined.phone, 10000).catch(() => {});
+  check("session reached 1:1", joined.host && joined.phone, JSON.stringify(joined));
 
   // ----- Phone scans something → host must receive it decrypted.
   const phoneParsed = parseQrContent(PLAINTEXT_PHONE);

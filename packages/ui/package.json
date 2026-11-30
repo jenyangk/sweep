@@ -10,6 +10,8 @@
     "./theme": "./src/theme.ts",
     "./tools": "./src/tools.ts",
     "./strings": "./src/strings.ts",
+    "./zones": "./src/zones.ts",
+    "./commands": "./src/commands.ts",
     "./time": "./src/time.ts",
     "./vite-plugin": "./src/vite-plugin.ts",
     "./tailwind.css": "./src/tailwind.css",
