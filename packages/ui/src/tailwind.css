@@ -1,0 +1,38 @@
+/* Tailwind v4 entry for muniee apps. Utilities map to the DESIGN.md tokens, and tokens.css goes in the base layer
+   so that utilities win over its reset. Each app adds: @import "@muniee/ui/tailwind.css"; */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "./tokens.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./solid";
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-blue: var(--blue);
+  --color-on-blue: var(--on-blue);
+  --color-yellow: var(--yellow);
+  --color-orange: var(--orange);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --color-on-fill: var(--on-fill);
+  --color-transparent: transparent;
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-*: initial;
+  --radius-control: 2px;
+  --shadow-*: initial;
+}
+@layer base {
+  *, ::before, ::after { border-color: var(--rule); }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.02; font-weight: 700; }
+  h2 { font-size: 1.25rem; line-height: 1.2; font-weight: 700; }
+  h3 { font-weight: 700; }
+  :where(button, summary):not(:disabled) { cursor: pointer; }
+  [hidden] { display: none !important; }
+}
