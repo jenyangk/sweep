@@ -24,29 +24,15 @@
 // and matches rules against the rewritten pathname (/landing/assets/*). Setting
 // security and immutable cache headers in router.ts covers every site reliably.
 //
-// WebSocket upgrades: /ws?s=<session-id> is routed to the SessionDO for that
-// session-id (see session.ts). The Upgrade header is validated first so
-// non-WebSocket requests never reach the Durable Object (every DO request
-// is billed, even invalid ones).
+// Entry exports: workerd requires Worker entrypoints to export only handlers
+// and Durable Object classes (default and SessionDO). Pure helpers live in
+// router.ts for unit tests.
 
 import { SessionDO } from "./session";
 import type { Env } from "./env";
-import {
-  IMMUTABLE_CACHE_CONTROL,
-  handleWebSocket,
-  resolveHostPrefix,
-  routeRequest,
-  withAssetHeaders,
-} from "./router";
+import { routeRequest } from "./router";
 
-export {
-  SessionDO,
-  IMMUTABLE_CACHE_CONTROL,
-  handleWebSocket,
-  resolveHostPrefix,
-  routeRequest,
-  withAssetHeaders,
-};
+export { SessionDO };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

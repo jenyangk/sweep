@@ -4,6 +4,7 @@ import {
   IMMUTABLE_CACHE_CONTROL,
   resolveHostPrefix,
   routeRequest,
+  stripPrefixFromLocation,
   withAssetHeaders,
 } from "../src/router.ts";
 
@@ -104,4 +105,51 @@ test("withAssetHeaders does not mark 404 under /assets/ as immutable", () => {
   assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(res.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
   assert.equal(res.headers.get("Cache-Control"), null);
+});
+
+test("stripPrefixFromLocation strips internal site prefix from relative and absolute redirect URLs", () => {
+  assert.equal(stripPrefixFromLocation("/landing/", "/landing"), "/");
+  assert.equal(stripPrefixFromLocation("/landing", "/landing"), "/");
+  assert.equal(stripPrefixFromLocation("/cron/", "/cron"), "/");
+  assert.equal(stripPrefixFromLocation("/cron/sub/?a=1#h", "/cron"), "/sub/?a=1#h");
+  assert.equal(stripPrefixFromLocation("/landing?q=1", "/landing"), "/?q=1");
+  assert.equal(stripPrefixFromLocation("/landing-page/", "/landing"), "/landing-page/");
+  assert.equal(stripPrefixFromLocation("https://cron.muniee.com/cron/", "/cron"), "https://cron.muniee.com/");
+  assert.equal(stripPrefixFromLocation("https://example.com/other", "/cron"), "https://example.com/other");
+});
+
+test("routeRequest strips internal prefix from asset redirect Location headers (/index.html)", async () => {
+  const env = {
+    ASSETS: {
+      fetch: async (input: RequestInfo | URL) => {
+        const u = new URL(input instanceof Request ? input.url : String(input));
+        if (u.pathname === "/landing/index.html") {
+          return new Response(null, { status: 307, headers: { Location: "/landing/" } });
+        }
+        if (u.pathname === "/cron/index.html") {
+          return new Response(null, { status: 307, headers: { Location: "/cron/" } });
+        }
+        return new Response("not found", { status: 404 });
+      },
+    },
+    SWEEP_SESSION: {
+      getByName: () => {
+        throw new Error("unexpected DO call");
+      },
+    },
+  } as unknown as Parameters<typeof routeRequest>[1];
+
+  const landingRedir = await routeRequest(
+    new Request("https://muniee.com/index.html", { headers: { host: "muniee.com" } }),
+    env,
+  );
+  assert.equal(landingRedir.status, 307);
+  assert.equal(landingRedir.headers.get("Location"), "/");
+
+  const cronRedir = await routeRequest(
+    new Request("https://cron.muniee.com/index.html", { headers: { host: "cron.muniee.com" } }),
+    env,
+  );
+  assert.equal(cronRedir.status, 307);
+  assert.equal(cronRedir.headers.get("Location"), "/");
 });

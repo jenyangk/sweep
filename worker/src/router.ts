@@ -19,12 +19,48 @@ export function resolveHostPrefix(rawHost: string): string {
   return "/landing";
 }
 
-export function withAssetHeaders(response: Response, originalPathname: string): Response {
+function stripPathPrefix(pathname: string, prefix: string): string {
+  if (pathname === prefix) return "/";
+  if (pathname.startsWith(`${prefix}/`)) {
+    return pathname.slice(prefix.length) || "/";
+  }
+  return pathname;
+}
+
+export function stripPrefixFromLocation(location: string, prefix: string): string {
+  if (location.startsWith("/")) {
+    const match = /^([^?#]*)(.*)$/.exec(location);
+    if (!match) return location;
+    const stripped = stripPathPrefix(match[1], prefix);
+    return stripped + match[2];
+  }
+  try {
+    const url = new URL(location);
+    const stripped = stripPathPrefix(url.pathname, prefix);
+    if (stripped === url.pathname) return location;
+    url.pathname = stripped;
+    return url.toString();
+  } catch {
+    return location;
+  }
+}
+
+export function withAssetHeaders(
+  response: Response,
+  originalPathname: string,
+  prefix?: string,
+): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (originalPathname.startsWith("/assets/") && response.status === 200) {
     headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL);
+  }
+  if (prefix && response.status >= 300 && response.status < 400) {
+    const location = headers.get("Location");
+    if (location) {
+      headers.set("Location", stripPrefixFromLocation(location, prefix));
+    }
   }
   return new Response(response.body, {
     status: response.status,
@@ -76,5 +112,5 @@ export async function routeRequest(
 
   const rewritten = new URL(prefix + url.pathname + url.search, url.origin);
   const assetResponse = await env.ASSETS.fetch(new Request(rewritten, request));
-  return withAssetHeaders(assetResponse, url.pathname);
+  return withAssetHeaders(assetResponse, url.pathname, prefix);
 }
