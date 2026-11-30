@@ -1167,14 +1167,8 @@ export function initApp(): void {
         const showMonthTag = day.day === 1 || idx === 0;
         const topChildren: HTMLElement[] = [
           el("span", { class: "cron-cal-btn__date" }, [
-            showMonthTag ? `${MONTH_SHORT[day.month - 1]} ${day.day}` : String(day.day),
-            el(
-              "span",
-              { class: "cron-sr-only" },
-              showMonthTag
-                ? ` ${day.year}, ${STRINGS.calendarWeekdays[day.weekday]}`
-                : ` ${MONTH_SHORT[day.month - 1]} ${day.year}, ${STRINGS.calendarWeekdays[day.weekday]}`,
-            ),
+            el("span", { ariaHidden: "true" }, showMonthTag ? `${MONTH_SHORT[day.month - 1]} ${day.day}` : String(day.day)),
+            el("span", { class: "cron-sr-only" }, `${STRINGS.calendarWeekdays[day.weekday]} ${MONTH_SHORT[day.month - 1]} ${day.day} ${day.year}`),
           ]),
         ];
         if (day.isToday) {
