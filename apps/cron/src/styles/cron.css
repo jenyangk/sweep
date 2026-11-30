@@ -126,8 +126,15 @@
   white-space: nowrap;
 }
 
+.cron-tz-note-slot:empty {
+  display: none;
+}
+
 .cron-tz-note {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--red);
   font-size: 0.875rem;
+  font-weight: 500;
   color: var(--red);
 }
 
@@ -419,8 +426,15 @@
   border-right: 0;
 }
 
-.cron-builder-cell--active {
-  box-shadow: inset 0 3px 0 var(--blue);
+.cron-builder-cell--active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--blue);
+  pointer-events: none;
 }
 
 .cron-builder-cell__head {
@@ -584,6 +598,10 @@
 .cron-results .m-data-grid-wrap {
   border-top: 0;
   border-bottom: 0;
+}
+
+.cron-main .m-data-grid thead th {
+  border-bottom: 1px solid var(--rule);
 }
 
 /* --- Next 10 runs --- */
@@ -786,13 +804,27 @@
   color: var(--paper);
 }
 
-.cron-cal-btn--today {
-  box-shadow: inset 0 3px 0 var(--blue);
+.cron-cal-btn--today::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--blue);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.cron-cal-btn--selected {
-  box-shadow: inset 0 0 0 3px var(--blue);
-  z-index: 1;
+.cron-cal-btn--selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--blue);
+  background: transparent;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .cron-cal-btn__top {

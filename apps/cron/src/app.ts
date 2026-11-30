@@ -94,6 +94,7 @@ export function initApp(): void {
   const visitorTimeZone = getVisitorTimeZone();
   let mode: CronMode = "standard";
   let timeZone: string = visitorTimeZone;
+  let hasInvalidTzFallback = false;
   let activeFieldIndex = 0;
   let selectedDayKey: string | null = null;
   let focusedDayIndex = 0;
@@ -190,10 +191,11 @@ export function initApp(): void {
     STRINGS.timezoneUtcBtn,
   );
 
-  const tzNote = el("p", {
-    class: "cron-tz-note",
+  const tzNoteLive = el("div", {
+    class: "cron-tz-note-slot",
+    role: "status",
     ariaLive: "polite",
-    hidden: true,
+    attrs: { "aria-atomic": "true" },
   });
 
   const tzCell = el("div", { class: "cron-controls__tz" }, [
@@ -204,7 +206,7 @@ export function initApp(): void {
       tzOffsetBadge,
       el("div", { class: "cron-tz-row__quick" }, [tzLocalBtn, tzUtcBtn]),
     ]),
-    tzNote,
+    tzNoteLive,
   ]);
 
   const exprInput = el("input", {
@@ -411,7 +413,16 @@ export function initApp(): void {
       el("div", { class: "cron-ref-grid" }, [
         el("div", { class: "cron-ref-grid__fields" }, [
           el("h3", { class: "cron-ref-subbar" }, STRINGS.referenceFieldsHeading),
-          el("div", { class: "m-data-grid-wrap" }, refTable),
+          el(
+            "div",
+            {
+              class: "m-data-grid-wrap",
+              tabIndex: 0,
+              role: "group",
+              ariaLabel: `${STRINGS.referenceFieldsHeading} table`,
+            },
+            refTable,
+          ),
         ]),
         el("div", { class: "cron-ref-grid__symbols" }, [
           el("h3", { class: "cron-ref-subbar" }, STRINGS.referenceSymbolsHeading),
@@ -482,7 +493,12 @@ export function initApp(): void {
 
   const calCappedBar = el("div", { class: "cron-notice-bar", hidden: true });
   const calClockBar = el("div", { class: "cron-notice-bar", hidden: true });
-  const calTableHost = el("div", { class: "cron-cal-wrap" });
+  const calTableHost = el("div", {
+    class: "cron-cal-wrap",
+    tabIndex: 0,
+    role: "group",
+    ariaLabel: `${STRINGS.calendarHeading} grid`,
+  });
   const dayDetailHost = el("div", {
     class: "cron-day-detail",
     ariaLive: "polite",
@@ -545,12 +561,9 @@ export function initApp(): void {
   }
 
   function showTzNote(message: string | null): void {
+    clear(tzNoteLive);
     if (message) {
-      tzNote.textContent = message;
-      tzNote.hidden = false;
-    } else {
-      tzNote.textContent = "";
-      tzNote.hidden = true;
+      tzNoteLive.appendChild(el("p", { class: "cron-tz-note" }, message));
     }
   }
 
@@ -558,7 +571,10 @@ export function initApp(): void {
     timeZone = nextTz;
     tzInput.value = nextTz;
     tzInput.removeAttribute("aria-invalid");
-    if (!silentNote) showTzNote(null);
+    if (!silentNote) {
+      hasInvalidTzFallback = false;
+      showTzNote(null);
+    }
     updateOffsetDisplay();
     parseAndRender(true);
   }
@@ -885,7 +901,7 @@ export function initApp(): void {
     parseTimer = window.setTimeout(() => parseAndRender(false), 200);
   }
 
-  function parseAndRender(immediate: boolean): void {
+  function parseAndRender(immediate: boolean, options?: { skipHashUpdate?: boolean }): void {
     if (immediate) window.clearTimeout(parseTimer);
 
     const raw = exprInput.value.trim();
@@ -903,7 +919,9 @@ export function initApp(): void {
       descriptionText.textContent = STRINGS.emptyPrompt;
       descriptionText.className = "cron-description-bar__text cron-description-bar__text--empty";
       resultsContainer.hidden = true;
-      updateUrlHash();
+      if (!options?.skipHashUpdate && !hasInvalidTzFallback) {
+        updateUrlHash();
+      }
       return;
     }
 
@@ -975,7 +993,9 @@ export function initApp(): void {
     descriptionText.textContent = result.description;
     descriptionText.className = "cron-description-bar__text";
     updateOffsetDisplay();
-    updateUrlHash(result.expression);
+    if (!options?.skipHashUpdate && !hasInvalidTzFallback) {
+      updateUrlHash(result.expression);
+    }
 
     renderNextRuns(result, now);
 
@@ -1027,7 +1047,18 @@ export function initApp(): void {
       ),
     ]);
 
-    nextRunsContent.appendChild(el("div", { class: "m-data-grid-wrap" }, table));
+    nextRunsContent.appendChild(
+      el(
+        "div",
+        {
+          class: "m-data-grid-wrap",
+          tabIndex: 0,
+          role: "group",
+          ariaLabel: `${STRINGS.nextRunsHeading} table`,
+        },
+        table,
+      ),
+    );
   }
 
   function renderCalendar(cal: CalendarResult): void {
@@ -1406,7 +1437,18 @@ export function initApp(): void {
       ),
     ]);
 
-    dayDetailHost.appendChild(el("div", { class: "m-data-grid-wrap" }, table));
+    dayDetailHost.appendChild(
+      el(
+        "div",
+        {
+          class: "m-data-grid-wrap",
+          tabIndex: 0,
+          role: "group",
+          ariaLabel: `${title} runs table`,
+        },
+        table,
+      ),
+    );
 
     if (!showAllDayRuns && day.runs.length > DAY_DETAIL_INITIAL_LIMIT) {
       dayDetailHost.appendChild(
@@ -1503,6 +1545,7 @@ export function initApp(): void {
     const resolved = resolveTimeZoneInput(tzInput.value);
     if (resolved) {
       timeZone = resolved;
+      hasInvalidTzFallback = false;
       tzInput.removeAttribute("aria-invalid");
       showTzNote(null);
       updateOffsetDisplay();
@@ -1510,7 +1553,7 @@ export function initApp(): void {
     }
   });
 
-  const commitTzInput = (): void => {
+  const commitTzInput = (fromBlur = false): void => {
     const raw = tzInput.value.trim();
     if (!raw) {
       applyTimeZone(visitorTimeZone);
@@ -1518,6 +1561,9 @@ export function initApp(): void {
     }
     const resolved = resolveTimeZoneInput(raw);
     if (resolved) {
+      if (fromBlur && hasInvalidTzFallback && resolved === timeZone) {
+        return;
+      }
       applyTimeZone(resolved);
     } else {
       tzInput.setAttribute("aria-invalid", "true");
@@ -1525,11 +1571,11 @@ export function initApp(): void {
     }
   };
 
-  on(tzInput, "change", commitTzInput);
-  on(tzInput, "blur", commitTzInput);
+  on(tzInput, "change", () => commitTzInput(false));
+  on(tzInput, "blur", () => commitTzInput(true));
   on(tzInput, "keydown", (e) => {
     if ((e as KeyboardEvent).key === "Enter") {
-      commitTzInput();
+      commitTzInput(false);
     }
   });
 
@@ -1549,8 +1595,10 @@ export function initApp(): void {
     tzInput.value = parsed.timeZone;
     tzInput.removeAttribute("aria-invalid");
     if (parsed.invalidTimeZone) {
+      hasInvalidTzFallback = true;
       showTzNote(STRINGS.timezoneFallbackNote(parsed.invalidTimeZone, parsed.timeZone));
     } else {
+      hasInvalidTzFallback = false;
       showTzNote(null);
     }
 
@@ -1558,7 +1606,7 @@ export function initApp(): void {
     renderExamples();
     renderBuilderCells();
     updateOffsetDisplay();
-    parseAndRender(true);
+    parseAndRender(true, { skipHashUpdate: Boolean(parsed.invalidTimeZone) });
   }
 
   on(window, "hashchange", loadFromHash);
