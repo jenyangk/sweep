@@ -1,4 +1,6 @@
 import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 import { munieeThemePlugin } from "@muniee/ui/vite-plugin";
 
 // cron — cron expression workbench.
@@ -6,10 +8,10 @@ import { munieeThemePlugin } from "@muniee/ui/vite-plugin";
 // asset paths (/assets/..., /fonts/...). The Worker rewrites all
 // cron.muniee.com requests to /cron/* in the assets directory, so
 // absolute paths resolve correctly at the subdomain root.
-// Build output is pure static (HTML/CSS/JS). No framework, no SSR.
+// Build output is pure static (HTML/CSS/JS). SolidJS 2 and Tailwind 4, no SSR.
 export default defineConfig({
   base: "/",
-  plugins: [munieeThemePlugin({ legacyStorageKey: "cron-theme" })],
+  plugins: [solid(), tailwindcss(), munieeThemePlugin({ legacyStorageKey: "cron-theme" })],
   build: {
     target: "esnext",
     outDir: "dist",

@@ -167,71 +167,14 @@
     </script>
   </head>
   <body>
-    <header class="m-header" data-muniee-header>
-      <a class="m-skip-link" href="#main">skip to content</a>
-      <div class="m-header__inner">
-        <a class="m-header__brand" href="https://muniee.com/">
-          <span class="m-header__mu" aria-hidden="true">μ</span>
-          <span class="m-header__name">muniee</span>
-        </a>
-        <nav class="m-header__nav" aria-label="muniee tools">
-          <ul class="m-header__list">
-            <li class="m-header__item">
-              <a class="m-header__tool" href="https://timeformats.muniee.com/">timeformats</a>
-            </li>
-            <li class="m-header__item">
-              <a class="m-header__tool" href="https://timezones.muniee.com/">timezones</a>
-            </li>
-            <li class="m-header__item">
-              <a class="m-header__tool" href="https://cron.muniee.com/" aria-current="page">cron</a>
-            </li>
-            <li class="m-header__item">
-              <a class="m-header__tool" href="https://sweep.muniee.com/">sweep</a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main" class="cron-main">
-      <div id="root">
-        <div class="m-band">
-          <div class="m-frame m-frame--ruled cron-hero">
-            <div class="cron-hero__title">
-              <h1>cron</h1>
-            </div>
-            <div class="cron-hero__copy">
-              <p class="cron-hero__lede">
-                parse, build, and check 5- or 6-field cron schedules in any timezone.
-              </p>
-            </div>
-          </div>
-        </div>
-        <noscript>
-          <div class="m-band">
-            <div class="m-frame m-frame--ruled">
-              <p class="m-cell">cron requires JavaScript to parse and check expressions.</p>
-            </div>
-          </div>
-        </noscript>
-      </div>
-    </main>
-
-    <footer class="m-footer" data-muniee-footer>
-      <div class="m-footer__inner">
-        <p class="m-footer__privacy">
-          runs in your browser. no accounts, no analytics, no tracking.
-        </p>
-        <a
-          class="m-footer__source"
-          href="https://github.com/jenyangk/sweep"
-          rel="noopener noreferrer"
-        >
-          source
-        </a>
-      </div>
-    </footer>
-
-    <script type="module" src="/src/entry-client.ts"></script>
+    <div id="root">
+      <!-- Static fallback for no-JS visitors and crawlers -->
+      <main id="main" style="max-width:1280px;margin:0 auto;padding:1.25rem">
+        <h1>cron</h1>
+        <p>parse, build, and check 5- or 6-field cron schedules in any timezone.</p>
+        <noscript><p>cron requires JavaScript to parse and check expressions.</p></noscript>
+      </main>
+    </div>
+    <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>
