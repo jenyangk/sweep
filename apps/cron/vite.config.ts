@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
+import { munieeThemePlugin } from "@muniee/ui/vite-plugin";
 
-// cron — cron expression visualizer.
+// cron — cron expression workbench.
 // Built as a self-contained static site. `base: '/'` produces absolute
 // asset paths (/assets/..., /fonts/...). The Worker rewrites all
 // cron.muniee.com requests to /cron/* in the assets directory, so
@@ -8,6 +9,7 @@ import { defineConfig } from "vite";
 // Build output is pure static (HTML/CSS/JS). No framework, no SSR.
 export default defineConfig({
   base: "/",
+  plugins: [munieeThemePlugin({ legacyStorageKey: "cron-theme" })],
   build: {
     target: "esnext",
     outDir: "dist",
