@@ -20,7 +20,9 @@ export function describeSource(source: ScanSource): string {
 }
 
 function csvCell(s: unknown): string {
-  const str = String(s ?? "");
+  let str = String(s ?? "");
+  // Scanned text is untrusted, and a spreadsheet runs a cell that starts like this as a formula.
+  if (/^[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/.test(str)) str = `'${str}`;
   if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
   return str;
 }

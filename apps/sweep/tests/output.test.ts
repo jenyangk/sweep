@@ -36,3 +36,14 @@ test("toTxt labels local scans as from this device", () => {
   const txt = toTxt([record("local")]);
   assert.match(txt, /\(from this device\)/);
 });
+
+test("a cell that a spreadsheet would run as a formula is neutralised", () => {
+  const cell = (raw: string) => toCsv([{ ...record("local"), parsed: { type: "text", raw, fields: {} } }]).split("\r\n").slice(1).join("\r\n").split("Z,text,")[1].replace(/,,this device$/, "");
+  for (const c of ["=1+1", "+123", "-1", "@SUM(A1)", "\t=1", "\uFF1D1"]) assert.equal(cell(c), `'${c}`);
+  assert.equal(cell('=HYPERLINK("http://x","y")'), `"'=HYPERLINK(""http://x"",""y"")"`);
+  for (const c of ["a=1", "https://x.example/?a=1", "1-2", "a@b.co"]) assert.equal(cell(c), c);
+});
+
+test("the text export is left exactly as scanned", () => {
+  assert.match(toTxt([{ ...record("local"), parsed: { type: "text", raw: "=1+1", fields: {} } }]), /\n=1\+1$/);
+});

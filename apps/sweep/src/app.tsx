@@ -5,7 +5,6 @@ import { createPairing, type PairView } from "./lib/pairing.ts";
 import { describeType, type ParsedQr } from "./lib/parse-qr.ts";
 import { decodeImageFile, enumerateCameras, startCamera, type ScanHandle, type ScanStatus } from "./lib/scan.ts";
 import { summarize } from "./lib/summary.ts";
-import { sessionIdFromUrl } from "./lib/sync.ts";
 import { Pair } from "./pair.tsx";
 import { PasteDialog, type PasteKind } from "./paste.tsx";
 import { Results } from "./results.tsx";
@@ -86,9 +85,11 @@ export function App() {
   const openPaste = (kind: PasteKind, from: HTMLElement) => { pasteOpener = from; setPaste(kind); flush(); showPaste(); };
 
   onSettled(() => {
-    const id = sessionIdFromUrl();
-    if (id) pairing.joinFromUrl(id);
-    return () => { halt(); pairing.close(); clearTimeout(hitTimer); };
+    // The key leaves the address bar and history as soon as it has been read.
+    const join = () => { if (pairing.joinFromUrl(location.href)) history.replaceState(null, "", location.pathname); };
+    join();
+    window.addEventListener("hashchange", join);
+    return () => { window.removeEventListener("hashchange", join); halt(); pairing.close(); clearTimeout(hitTimer); };
   });
 
   return (
