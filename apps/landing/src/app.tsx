@@ -56,7 +56,7 @@ export function App() {
         <div class={C.bar}><h2>{S.tools}</h2></div>
         <ul><For each={TOOLS}>{(t) => {
           const Live = LIVE[t.id];
-          return <li><a class={C.row} href={t.url}><span class={C.name}><span class={C.nameText}>{t.name}</span><span class={C.host}>{t.host}</span></span><span class={C.desc}>{t.description}</span><span class={C.live}><Live /></span></a></li>;
+          return <li class={C.item}><a class={C.row} href={t.url}><span class={C.name}><span class={C.nameText}>{t.name}</span><span class={C.host}>{t.host}</span></span><span class={C.desc}>{t.description}</span><span class={C.live}><Live /></span></a></li>;
         }}</For></ul>
       </Band>
       <Band><div class={C.why}><h2 class={C.whyHead}>{S.why}</h2><div class={C.whyText}><p>{S.whyText}</p></div></div></Band>

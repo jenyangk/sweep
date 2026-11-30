@@ -16,7 +16,8 @@ export const S = {
 
 /** Classes shared by the Solid page and the generated static page, so loading does not shift the layout. */
 export const C = {
-  row: "group block border-b last:border-b-0 hover:bg-ink hover:text-paper focus-visible:relative focus-visible:z-1 md:grid md:grid-cols-[3fr_4fr] lg:grid-cols-[3fr_4fr_5fr]",
+  item: "border-b last:border-b-0",
+  row: "group block hover:bg-ink hover:text-paper focus-visible:relative focus-visible:z-1 md:grid md:grid-cols-[3fr_4fr] lg:grid-cols-[3fr_4fr_5fr]",
   name: "block border-b border-rule-soft px-4 py-3 md:border-r md:border-b-0 md:border-r-rule md:px-5 md:py-6",
   nameText: "block text-xl font-bold", host: "block font-mono text-[0.8125rem] text-ink-2 group-hover:text-paper",
   desc: "block border-b border-rule-soft px-4 py-3 text-ink-2 group-hover:text-paper md:flex md:items-center md:border-b-0 md:px-5 lg:border-r lg:border-r-rule",

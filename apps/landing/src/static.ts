@@ -9,7 +9,7 @@ const bar = (t: string) => `<div class="${C.bar}"><h2>${esc(t)}</h2></div>`;
 
 export function staticPage(): string {
   const nav = TOOLS.map((t) => `<li class="flex"><a class="flex items-center border-r px-4.5 text-sm font-medium" href="${t.url}">${t.name}</a></li>`).join("");
-  const rows = TOOLS.map((t) => `<li><a class="${C.row}" href="${t.url}"><span class="${C.name}"><span class="${C.nameText}">${t.name}</span><span class="${C.host}">${t.host}</span></span><span class="${C.desc}">${esc(t.description)}</span><span class="${C.live}">${esc(S.fallback[t.id])}</span></a></li>`).join("");
+  const rows = TOOLS.map((t) => `<li class="${C.item}"><a class="${C.row}" href="${t.url}"><span class="${C.name}"><span class="${C.nameText}">${t.name}</span><span class="${C.host}">${t.host}</span></span><span class="${C.desc}">${esc(t.description)}</span><span class="${C.live}">${esc(S.fallback[t.id])}</span></a></li>`).join("");
   return `<div class="flex min-h-dvh w-full flex-col">
 <header class="border-b"><div class="mx-auto flex min-h-[52px] max-w-[1280px] xl:border-x"><a class="flex shrink-0" href="/" aria-current="page"><span class="grid w-[52px] place-items-center border-r bg-blue text-2xl leading-none font-bold text-on-blue">${U.mu}</span><span class="flex items-center border-r px-4.5 font-bold tracking-tight">${U.brand}</span></a><nav aria-label="${U.navLabel}" class="hidden md:block"><ul class="flex h-full">${nav}</ul></nav></div></header>
 <main id="main" class="w-full flex-1">
