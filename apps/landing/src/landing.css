@@ -272,12 +272,12 @@
   border-right-color: var(--rule);
 }
 
-.tz-cell--work {
+.tz-cell.tz-cell--work {
   background: var(--yellow);
   border-right-color: var(--on-fill);
 }
 
-.tz-cell--now {
+.tz-cell.tz-cell--now {
   background: var(--blue);
   border-right-color: var(--on-fill);
 }
