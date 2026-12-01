@@ -21,7 +21,7 @@ export interface EncryptedEnvelope {
 }
 
 // Generate the session's shared AES-GCM key. Called by the host when it
-// pairs; the exported raw key rides in the QR as ?k=<base64>.
+// pairs; the exported raw key rides in the QR as #k=<base64>.
 export async function generateSessionKey(): Promise<CryptoKey> {
   return crypto.subtle.generateKey(
     { name: "AES-GCM", length: 256 },
@@ -30,7 +30,7 @@ export async function generateSessionKey(): Promise<CryptoKey> {
   );
 }
 
-// Raw key → base64, for the QR payload (?k=<base64>).
+// Raw key → base64, for the QR payload (#k=<base64>).
 export async function exportKeyToBase64(key: CryptoKey): Promise<string> {
   const raw = await crypto.subtle.exportKey("raw", key);
   return bytesToBase64(new Uint8Array(raw));

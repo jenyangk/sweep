@@ -116,17 +116,43 @@ test("a scanned join link pairs, and one without a usable key does not connect",
   assert.equal(s.conns[0].id, "abc");
 });
 
-test("a session joined from the page URL has no key, so nothing is sent", async () => {
+test("opening a link pairs with the key in its fragment", async () => {
+  const host = setup(), phone = setup();
+  await host.pairing.host();
+  assert.equal(phone.pairing.joinFromUrl(host.view.url), true);
+  await tick();
+  assert.equal(phone.conns[0].id, host.conns[0].id);
+  await phone.pairing.send(parseQrContent("hello"), 1);
+  host.conns[0].opts.onMessage(phone.conns[0].sent[0] as SyncMessage);
+  await tick();
+  assert.equal(host.scans[0].raw, "hello");
+});
+
+test("an old link, whose key reached the server, still pairs when scanned but not when opened", async () => {
+  const key = await exportKeyToBase64(await generateSessionKey()), old = `${ORIGIN}/?s=abc&k=${encodeURIComponent(key)}`;
+  const opened = setup();
+  opened.pairing.joinFromUrl(old);
+  await opened.pairing.send(parseQrContent("x"), 1);
+  assert.deepEqual([opened.conns[0].id, opened.conns[0].sent.length], ["abc", 0]);
+  const scanned = setup();
+  scanned.pairing.joinFromScan(old);
+  await tick();
+  await scanned.pairing.send(parseQrContent("x"), 1);
+  assert.equal(scanned.conns[0].sent.length, 1);
+});
+
+test("a link with a broken key, or none of ours, does not connect", async () => {
   const s = setup();
-  s.pairing.joinFromUrl("abc");
-  await s.pairing.send(parseQrContent("x"), 1);
-  assert.equal(s.conns[0].id, "abc");
-  assert.equal(s.conns[0].sent.length, 0);
+  assert.equal(s.pairing.joinFromUrl(`${ORIGIN}/`), false);
+  assert.equal(s.pairing.joinFromUrl(`${ORIGIN}/#k=AAAA`), false);
+  assert.equal(s.pairing.joinFromUrl(`${ORIGIN}/?s=abc#k=AAAA`), true);
+  await tick();
+  assert.equal(s.conns.length, 0);
 });
 
 test("a third device is told the session is full", async () => {
   const s = setup();
-  s.pairing.joinFromUrl("abc");
+  s.pairing.joinFromUrl(`${ORIGIN}/?s=abc`);
   s.conns[0].opts.onRejected?.(4001, "session full");
   assert.equal(s.view.state, "ended");
   assert.match(s.view.log.at(-1)!, /4001.*session full/);

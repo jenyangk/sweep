@@ -7,7 +7,7 @@
 // Ticket #2 (QR pairing, 1:1 enforcement): the host renders a QR encoding
 // a join URL (buildJoinUrl); the phone scans it and joins the session.
 // buildJoinUrl / parseJoinUrl are the extension seam for #3 (end-to-end
-// encryption): #3 adds an AES key as an extra search param (?k=<key>), which
+// encryption): #3 adds an AES key as an extra param (#k=<key>), which
 // round-trips through the `extra` record untouched.
 //
 // Ticket #3 (end-to-end encryption): the QR payload now carries a session
@@ -112,9 +112,11 @@ export function connectSession(
 
 // ----- Join-URL protocol (QR payload) -----
 //
-// The pairing QR encodes a join URL: <origin>/?s=<session-id>[&<extra>].
+// The pairing QR encodes a join URL: <origin>/?s=<session-id>[#<extra>].
 // `extra` is opaque key/value map carried verbatim into the URL — the
-// #3 crypto seam, which puts the shared AES key in ?k=<base64>.
+// #3 crypto seam, which puts the shared AES key in #k=<base64>. It is in the
+// fragment because browsers never send that to a server. Links made before
+// 2026-12 carry it in the query, and those still parse.
 
 export interface ParsedJoinUrl {
   sessionId: string;
@@ -123,8 +125,8 @@ export interface ParsedJoinUrl {
 }
 
 // Build the join URL that a pairing QR should encode. Any existing query
-// params on `origin` are preserved; `s` is set (or overwritten) and each
-// extra param is appended.
+// params on `origin` are preserved; `s` is set (or overwritten) and the
+// extra params become the fragment.
 export function buildJoinUrl(
   origin: string,
   sessionId: string,
@@ -132,9 +134,7 @@ export function buildJoinUrl(
 ): string {
   const url = new URL(origin);
   url.searchParams.set("s", sessionId);
-  for (const [key, value] of Object.entries(extra)) {
-    url.searchParams.set(key, value);
-  }
+  url.hash = new URLSearchParams(extra).toString();
   return url.toString();
 }
 
@@ -159,17 +159,15 @@ export function parseJoinUrl(
   url.searchParams.forEach((value, key) => {
     if (key !== "s") extra[key] = value;
   });
+  new URLSearchParams(url.hash.slice(1)).forEach((value, key) => {
+    extra[key] = value;
+  });
   return { sessionId, extra };
 }
 
 // The URL a second tab should open to join the same session. DOM-bound
 // (uses window.location); the pure buildJoinUrl covers non-DOM callers.
-// `extra` carries the #3 session key (?k=<base64>) into the QR payload.
+// `extra` carries the #3 session key (#k=<base64>) into the QR payload.
 export function joinUrl(sessionId: string, extra: Record<string, string> = {}): string {
   return buildJoinUrl(window.location.origin, sessionId, extra);
-}
-
-// Session id from the URL (?s=<session-id>), if present.
-export function sessionIdFromUrl(): string | null {
-  return new URL(window.location.href).searchParams.get("s");
 }

@@ -62,6 +62,8 @@ export function createPairing(opts: PairingOptions) {
     log(`joined session ${sessionId.slice(0, 8)}`);
   }
 
+  const join = (id: string, k: string, invalid: string) => { importKeyFromBase64(k).then((ck) => start(id, ck), () => log(invalid)); };
+
   return {
     /** Open a new session with a fresh key and show its QR. */
     async host(): Promise<void> {
@@ -78,13 +80,18 @@ export function createPairing(opts: PairingOptions) {
       if (!parsed) return false;
       const k = parsed.extra.k;
       if (!k) { log("join link carries no session key, pairing rejected"); return false; }
-      importKeyFromBase64(k).then((ck) => start(parsed.sessionId, ck), () => log("session key from QR is invalid, pairing rejected"));
+      join(parsed.sessionId, k, "session key from QR is invalid, pairing rejected");
       return true;
     },
-    /** Join the session named in the page URL. It has no key, so it can connect but not share scans. */
-    joinFromUrl(sessionId: string): void {
-      start(sessionId, null);
-      log("opened from a link, so this device has no key and cannot share scans. scan the pairing QR with sweep's camera instead");
+    /** Join the session the page was opened with. Only a key in the fragment is used: one in the query has been sent to the server. */
+    joinFromUrl(href: string): boolean {
+      const parsed = parseJoinUrl(href, opts.origin);
+      if (!parsed) return false;
+      const k = new URLSearchParams(new URL(href).hash.slice(1)).get("k");
+      if (k) { join(parsed.sessionId, k, "session key in the link is invalid, pairing rejected"); return true; }
+      start(parsed.sessionId, null);
+      log("this link has no private key, so this device cannot share scans. pair again with a new link or QR");
+      return true;
     },
     async send(parsed: ParsedQr, timestamp: number): Promise<void> {
       const h = handle, k = key;

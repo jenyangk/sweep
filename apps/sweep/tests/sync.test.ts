@@ -52,3 +52,13 @@ test("parseJoinUrl extracts extra params alongside the session id", () => {
   assert.equal(parsed?.sessionId, "abc-123");
   assert.equal(parsed?.extra.k, "K1");
 });
+
+test("the key is never in the part of the link that reaches a server", () => {
+  const url = new URL(buildJoinUrl(`${ORIGIN}/`, "abc-123", { k: "a+b/c=" }));
+  assert.equal(url.pathname + url.search, "/?s=abc-123");
+  assert.equal(parseJoinUrl(url.href, ORIGIN)?.extra.k, "a+b/c=");
+});
+
+test("a fragment key wins over a query key", () => {
+  assert.equal(parseJoinUrl(`${ORIGIN}/?s=a&k=old#k=new`, ORIGIN)?.extra.k, "new");
+});
