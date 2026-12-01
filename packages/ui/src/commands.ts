@@ -30,6 +30,13 @@ export function looksLikeTime(text: string): boolean {
     || (/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s) && /\d{4}/.test(s)) || /^week \d{1,5}, *\d+/i.test(s) || /^\/Date\(-?\d+\)\/$/.test(s);
 }
 
+// Tools inside timeformats. The ids are its #v= names.
+const VIEWS = [
+  ["batch", "convert many times at once", "batch convert many times at once bulk epoch list csv"],
+  ["duration", "durations and time between two dates", "durations and time between two dates difference elapsed seconds iso 8601 period"],
+  ["changes", "clock changes by timezone", "clock changes by timezone dst daylight saving transitions"],
+] as const;
+
 export function suggest(query: string, zone: string): Command[] {
   const raw = query.trim().slice(0, MAX), q = raw.toLowerCase(), out: Command[] = [];
   const mode = cronMode(raw);
@@ -38,6 +45,7 @@ export function suggest(query: string, zone: string): Command[] {
   const named = TOOLS.filter((t) => !q || t.name.includes(q));
   for (const t of named) out.push({ id: t.id, label: t.name, detail: t.description, tool: t.id });
   if (q && "toggle theme dark light".includes(q) || !q) out.push({ id: "theme", label: "switch theme", detail: "dark or light", theme: true });
+  if (q.length > 2) for (const [id, label, words] of VIEWS) if (words.includes(q)) out.push({ id, label, detail: "timeformats", tool: "timeformats", hash: `#v=${id}` });
   if (!mode && q.length > 1) for (const z of searchZones(raw, 5)) {
     const zones = z === zone ? [z] : [zone, z];
     out.push({ id: `zone-${z}`, label: z === zone ? `show ${cityOf(z)}` : `compare with ${cityOf(z)}`, detail: z, tool: "timezones", hash: `#z=${zones.map(enc).join(",")}` });

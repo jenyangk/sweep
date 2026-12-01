@@ -1,6 +1,17 @@
 // All user-facing copy for apps/timeformats. Voice: lowercase, short, plain.
 export const S = {
   title: "timeformats", lede: "one moment in 27 formats. paste anything, copy any of them.",
+  views: "tools", view: { convert: "convert", batch: "batch", duration: "duration", changes: "clock changes" },
+  batchLabel: "times, one per line", batchTo: "convert to", batchResults: "results", batchCopy: "copy all results", batchEmpty: "each line is read on its own.", batchUnread: "not read", csv: "csv",
+  batchCount: (n: number) => `${n} ${n === 1 ? "line" : "lines"}.`, batchFailed: (n: number) => `${n} without a value.`, batchDropped: (n: number, max: number) => `only the first ${max} are shown, ${n} left out.`,
+  batchCols: ["line", "input", "read as", "result"],
+  durLabel: "duration", durNote: "exact lengths only. a day is 24 hours and a week is 7 days.", durOutside: "outside the supported range",
+  durError: { unread: "this is not a duration this tool reads. try 1h 30m, PT1H30M, 01:30:00 or 5400.", calendar: "months and years have no fixed length. use days or weeks.", range: "this duration is too long." },
+  betweenHeading: "between two times", betweenFrom: "from", betweenTo: "to", betweenFromNow: "set from to now", betweenToNow: "set to to now", plus: "from plus the duration above", minus: "from minus the duration above",
+  year: "year", prev: "prev", next: "next", yearPrev: "previous year", yearNext: "next year", yearBad: (a: number, b: number) => `enter a year from ${a} to ${b}.`,
+  offsetNow: (z: string, o: string) => `${z} is at ${o} now.`, nextChange: (d: string, when: string) => `the next clock change is ${d}, ${when}.`, noNext: "no clock change in the next two years.",
+  changesIn: (y: number) => `clock changes in ${y}`, noChanges: (z: string, y: number) => `${z} has no clock changes in ${y}.`, forward: "clocks go forward", back: "clocks go back", skipped: "local times that do not exist", repeated: "local times that happen twice",
+  changesNote: "from this browser's timezone data. future rules can change.",
   inputLabel: "time", placeholder: "paste a timestamp, date or number", now: "now", pause: "pause", resume: "resume", clear: "clear",
   zoneLabel: "timezone", local: "local", utc: "utc", zoneBad: (z: string) => `unknown timezone "${z}".`,
   readAs: "read as", live: "live", paused: "paused", moment: "moment", unread: (t: string) => `"${t}" is not in a format this tool reads.`, unreadAs: (t: string, f: string) => `"${t}" is not a valid ${f} value.`,

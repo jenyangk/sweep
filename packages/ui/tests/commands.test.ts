@@ -7,6 +7,7 @@ import { parseCronExpression } from "../../../apps/cron/src/lib/cronHelpers.ts";
 import { CRON_EXAMPLES, NCRON_EXAMPLES } from "../../../apps/cron/src/lib/cronHelpers.ts";
 import { parseLink as parseTime } from "../../../apps/timeformats/src/lib/link.ts";
 import { detect, FORMATS } from "../../../apps/timeformats/src/lib/formats.ts";
+import { viewFromHash } from "../../../apps/timeformats/src/lib/view.ts";
 import { parseLink as parsePlan } from "../../../apps/timezones/src/lib/link.ts";
 
 const ZONE = "America/Edmonton";
@@ -82,4 +83,11 @@ test("suggestions stay fast on hostile input", () => {
   const t = performance.now();
   for (const q of ["1-".repeat(50), "a,".repeat(50), "* ".repeat(50), "l-1w".repeat(25), "1,1,1,".repeat(16) + "!"]) suggest(q, ZONE);
   assert.ok(performance.now() - t < 500);
+});
+
+test("the tools inside timeformats open by name", () => {
+  for (const [q, id] of [["batch", "batch"], ["dst", "changes"], ["duration", "duration"], ["daylight saving", "changes"]]) {
+    const c = suggest(q, ZONE).find((x) => x.id === id);
+    assert.equal(viewFromHash(c!.hash!), id);
+  }
 });
