@@ -31,3 +31,25 @@ https://docs.solidjs.com/migration/from-solid-1/ when converting one. The mistak
 - `npm run build:assets` regenerates PNGs and its output differs per machine. Commit PNG changes only when
   the artwork changed.
 - User-facing copy is lowercase, short and plain, and lives in each app's `src/strings.ts` once it exists.
+- The visual system is `DESIGN.md`: ruled cells, and colour only where it carries meaning.
+
+## Agent skills
+
+### Issue tracker
+
+Specs and tickets are GitHub issues in `jenyangk/sweep`, which is public: no secrets or unfixed vulnerabilities in
+issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
+
+### Workflow
+
+The owner drives each stage: `/grill-with-docs` → `/to-spec` → `/to-tickets` → build (`/orchestrate` per ticket, or
+`/implement`) → `/code-review` → `/pr`. A builder works from a snapshot of its ticket in `.scratch/specs/<task>.md`,
+because it cannot run `gh`. Build reports and reviews are posted on the ticket, and the PR closes it.
